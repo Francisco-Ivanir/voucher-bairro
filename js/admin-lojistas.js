@@ -619,12 +619,25 @@ const codigo =
 
   for (let i = 0; i < quantidade; i++) {
 
-    const codigo =
+       const codigo =
       gerarCodigoVoucher();
 
-    await addDoc(
-      collection(db, "vouchers"),
-      {
+    const voucherRef =
+      doc(collection(db, "vouchers"));
+
+    const consultaRef =
+      doc(db, "consultas_publicas", codigo);
+
+    await runTransaction(db, async (transacao) => {
+
+      const consultaExistente =
+        await transacao.get(consultaRef);
+
+      if (consultaExistente.exists()) {
+        throw new Error("Código de voucher já existente.");
+      }
+
+      transacao.set(voucherRef, {
         codigo: codigo,
         loja: nomeLoja,
         lojistaId: lojistaId,
@@ -635,8 +648,18 @@ const codigo =
         dataValidade: dataValidade,
         status: "ativo",
         usado: false
-      }
-    );
+      });
+
+      transacao.set(consultaRef, {
+        codigo: codigo,
+        loja: nomeLoja,
+        beneficio: beneficio,
+        dataValidade: dataValidade,
+        status: "ativo",
+        usado: false
+      });
+
+    });
 
     codigosCriados.push(codigo);
 
