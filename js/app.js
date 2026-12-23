@@ -2,19 +2,20 @@ import { app } from "../config/firebase-config.js";
 
 import {
   getFirestore,
-  collection,
-  getDocs,
-  query,
-  where,
-  updateDoc
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
-
 
 const db = getFirestore(app);
 
-
 const botao =
   document.getElementById("btnConsultar");
+
+const campoCodigo =
+  document.getElementById("codigoVoucher");
+
+const resultado =
+  document.getElementById("resultado");
 
 const codigoPeloLink =
   new URLSearchParams(
@@ -22,338 +23,215 @@ const codigoPeloLink =
   ).get("codigo");
 
 if (codigoPeloLink) {
+  campoCodigo.value = codigoPeloLink;
+}
 
-  document.getElementById(
-    "codigoVoucher"
-  ).value = codigoPeloLink;
 
-} 
+// VERIFICAR DATA DE VALIDADE
+
+function verificarValidade(valor) {
+
+  if (typeof valor !== "string") {
+    return null;
+  }
+
+  let ano;
+  let mes;
+  let dia;
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(valor)) {
+
+    const partes = valor.split("/");
+
+    dia = Number(partes[0]);
+    mes = Number(partes[1]);
+    ano = Number(partes[2]);
+
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+
+    const partes = valor.split("-");
+
+    ano = Number(partes[0]);
+    mes = Number(partes[1]);
+    dia = Number(partes[2]);
+
+  } else {
+    return null;
+  }
+
+  const data = new Date(ano, mes - 1, dia);
+
+  if (
+    data.getFullYear() !== ano ||
+    data.getMonth() !== mes - 1 ||
+    data.getDate() !== dia
+  ) {
+    return null;
+  }
+
+  data.setHours(23, 59, 59, 999);
+
+  return data;
+}
+
+
+// FORMATAR DATA PARA EXIBICAO
+
+function formatarData(data) {
+
+  return data.toLocaleDateString("pt-BR");
+
+}
+
+
+// CONSULTAR VOUCHER
 
 botao.addEventListener("click", async () => {
 
-  const codigoDigitado =
-    document.getElementById("codigoVoucher").value.trim();
+  const codigo =
+    campoCodigo.value.trim().toUpperCase();
 
-  const resultado =
-    document.getElementById("resultado");
+  resultado.textContent = "";
 
+  if (!codigo || codigo.includes("/")) {
 
-  resultado.innerHTML =
-    "Consultando...";
-
-
-  const consulta = query(
-    collection(db, "vouchers"),
-    where("codigo", "==", codigoDigitado)
-  );
-
-
-  const resposta =
-    await getDocs(consulta);
-
-
-  if (resposta.empty) {
-
-    resultado.innerHTML =
-      "❌ Voucher não encontrado.";
+    resultado.textContent =
+      "Informe um código de voucher válido.";
 
     return;
 
   }
 
+  resultado.textContent =
+    "Consultando...";
 
-  resposta.forEach((documento) => {
+  try {
 
-    const dados =
-      documento.data();
+    const consultaRef =
+      doc(db, "consultas_publicas", codigo);
 
+    const resposta =
+      await getDoc(consultaRef);
 
-    // VOUCHER JÁ UTILIZADO
+    if (!resposta.exists()) {
+
+      resultado.textContent =
+        "❌ Voucher não encontrado.";
+
+      return;
+
+    }
+
+    const dados = resposta.data();
+
+    const validade =
+      verificarValidade(dados.dataValidade);
+
+    let situacao;
+    let mensagem;
 
     if (
       dados.usado === true ||
       dados.status === "utilizado"
     ) {
 
-      resultado.innerHTML = `
+      situacao = "❌ Voucher já utilizado";
 
-        <h3>❌ Voucher já utilizado</h3>
+      mensagem =
+        "Este voucher não pode ser utilizado novamente.";
 
-        <p>
-        Código:
-        ${dados.codigo}
-        </p>
+    } else if (!validade) {
 
-        <p>
-        Este voucher não pode ser utilizado novamente.
-        </p>
+      situacao = "⚠️ Validade não informada";
 
-      `;
+      mensagem =
+        "Consulte a loja responsável.";
 
-      return;
+    } else if (new Date() > validade) {
 
-    }
+      situacao = "❌ Voucher vencido";
 
+      mensagem =
+        "Este voucher não pode ser utilizado.";
 
-    // VERIFICAR VALIDADE
+    } else if (dados.status === "ativo") {
 
-    const hoje =
-      new Date();
+      situacao = "✅ Voucher disponível";
 
+      mensagem =
+        "Voucher dentro da validade.";
 
-    const partes =
-      dados.dataValidade.split("/");
+    } else {
 
+      situacao = "⚠️ Voucher indisponível";
 
-    const validade =
-      new Date(
-        partes[2],
-        partes[1] - 1,
-        partes[0]
-      );
-
-
-    const vencido =
-      hoje > validade;
-
-const dataCriacao = dados.dataCriacao;
-
-    console.log("Valor original da data:", dataCriacao);
-console.log("Tipo da data:", typeof dataCriacao);
-
-    console.log(
-  "Tem método toDate:",
-  typeof dataCriacao.toDate
-);
-
-console.log(
-  "Data convertida:",
-  typeof dataCriacao.toDate === "function"
-    ? dataCriacao.toDate().toLocaleString("pt-BR")
-    : "Método toDate indisponível"
-);
-    
-let dataCriacaoFormatada = "Data não disponível";
-
-if (
-  dataCriacao &&
-  typeof dataCriacao.toDate === "function"
-) {
-
-  dataCriacaoFormatada =
-    dataCriacao.toDate().toLocaleString("pt-BR");
-
-} else if (
-  dataCriacao &&
-  typeof dataCriacao.seconds === "number"
-) {
-
-  dataCriacaoFormatada =
-    new Date(
-      dataCriacao.seconds * 1000
-    ).toLocaleString("pt-BR");
-
-}
-    
-    // VOUCHER VENCIDO
-
-    if (vencido) {
-
-      resultado.innerHTML = `
-
-        <h3>❌ Voucher vencido</h3>
-
-        <p>
-        Benefício:
-        ${dados.beneficio}
-        </p>
-
-        <p>
-        Código:
-        ${dados.codigo}
-        </p>
-
-        <p>
-        Data de criação:
-      ${dataCriacaoFormatada}
-        </p>
-
-        <p>
-        Válido até:
-        ${dados.dataValidade}
-        </p>
-
-        <p>
-        Este voucher não pode ser utilizado.
-        </p>
-
-      `;
-
-      return;
+      mensagem =
+        "Consulte a loja responsável.";
 
     }
 
 
-    // VOUCHER DISPONÍVEL
+    // EXIBIR SOMENTE DADOS PUBLICOS
 
-    resultado.innerHTML = `
+    resultado.textContent = "";
 
-      <h3>✅ Voucher disponível</h3>
+    const titulo =
+      document.createElement("h3");
 
-      <p>
-      Benefício:
-      ${dados.beneficio}
-      </p>
+    titulo.textContent = situacao;
 
-      <p>
-      Código:
-      ${dados.codigo}
-      </p>
+    resultado.appendChild(titulo);
 
-      <p>
-      Data de criação:
-    ${dataCriacaoFormatada}
-      </p>
+    const informacoes = [
+      ["Loja", dados.loja],
+      ["Benefício", dados.beneficio],
+      ["Código", dados.codigo],
+      [
+        "Válido até",
+        validade
+          ? formatarData(validade)
+          : "Não informado"
+      ]
+    ];
 
-      <p>
-      Válido até:
-      ${dados.dataValidade}
-      </p>
+    informacoes.forEach(([nome, valor]) => {
 
-      <p>
-      Status:
-      ✅ Voucher dentro da validade
-      </p>
+      const paragrafo =
+        document.createElement("p");
 
-      <button id="btnUtilizar">
-      Utilizar Voucher
-      </button>
+      paragrafo.textContent =
+        `${nome}: ${valor || "Não informado"}`;
 
-    `;
+      resultado.appendChild(paragrafo);
 
+    });
 
-    const btnUtilizar =
-      document.getElementById("btnUtilizar");
+    const aviso =
+      document.createElement("p");
 
+    aviso.textContent = mensagem;
 
-    btnUtilizar.addEventListener(
-      "click",
-      async () => {
+    resultado.appendChild(aviso);
 
-        const agora = new Date();
+  } catch (erro) {
 
-const partesValidade =
-  dados.dataValidade.split("/");
-
-const dataValidadeAtual =
-  new Date(
-    partesValidade[2],
-    partesValidade[1] - 1,
-    partesValidade[0]
-  );
-
-if (agora > dataValidadeAtual) {
-
-  resultado.innerHTML = `
-
-    <h3>❌ Voucher vencido</h3>
-
-    <p>
-    Código:
-    ${dados.codigo}
-    </p>
-
-    <p>
-    Válido até:
-    ${dados.dataValidade}
-    </p>
-
-    <p>
-    Este voucher não pode ser utilizado.
-    </p>
-
-  `;
-
-  return;
-
-}
-        
-        btnUtilizar.disabled =
-          true;
-
-
-        btnUtilizar.textContent =
-          "Utilizando...";
-
-
-        try {
-
-          await updateDoc(
-            documento.ref,
-            {
-              usado: true,
-              status: "utilizado"
-            }
-          );
-
-
-          resultado.innerHTML = `
-
-            <h3>✅ Voucher utilizado</h3>
-
-            <p>
-            Benefício:
-            ${dados.beneficio}
-            </p>
-
-            <p>
-            Código:
-            ${dados.codigo}
-            </p>
-
-            <p>
-            Este voucher não pode ser utilizado novamente.
-            </p>
-
-          `;
-
-
-        } catch (erro) {
-
-          console.error(
-            "Erro ao utilizar voucher:",
-            erro
-          );
-
-
-          btnUtilizar.disabled =
-            false;
-
-
-          btnUtilizar.textContent =
-            "Utilizar Voucher";
-
-
-          resultado.innerHTML += `
-
-            <p>
-            ❌ Não foi possível utilizar o voucher.
-            </p>
-
-          `;
-
-        }
-        
-      }
+    console.error(
+      "Erro ao consultar voucher:",
+      erro
     );
 
-  });
+    resultado.textContent =
+      "❌ Não foi possível consultar o voucher. Tente novamente.";
+
+  }
 
 });
 
-  if (codigoPeloLink) {
+
+// CONSULTA AUTOMATICA PELO LINK
+
+if (codigoPeloLink) {
 
   botao.click();
 
 }
-
