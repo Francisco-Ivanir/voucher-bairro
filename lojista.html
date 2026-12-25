@@ -1,164 +1,147 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área do Lojista</title>
 
-<title>Área do Lojista</title>
-
-  <hr>
-
-<h2>Resumo da Loja</h2>
-
-<p>
-Loja:
-<strong id="resumoLoja">---</strong>
-</p>
-
-<p>
-ID do lojista:
-<strong id="resumoLojistaId">---</strong>
-</p>
-
-  <p>
-Último acesso:
-<strong id="resumoUltimoAcesso">---</strong>
-</p>
-
-<p>
-Status:
-<strong id="resumoStatusLoja">---</strong>
-</p>
-  
-<hr>
-
-<p>
-Vouchers ativos:
-<strong id="vouchersAtivos">0</strong>
-</p>
-
-<p>
-Vouchers utilizados:
-<strong id="vouchersUtilizados">0</strong>
-</p>
-
-<p>
-Vouchers vencidos:
-<strong id="vouchersVencidos">0</strong>
-</p>
-
-<hr>
-
-  <h2>Vouchers da Loja</h2>
-
-  <label for="filtroStatus">
-  Filtrar por status:
-</label>
-
-<select id="filtroStatus">
-
-  <option value="todos">
-    Todos
-  </option>
-
-  <option value="ativo">
-    Ativos
-  </option>
-
-  <option value="utilizado">
-    Utilizados
-  </option>
-
-  <option value="vencido">
-    Vencidos
-  </option>
-
-</select>
-  
-<div id="listaVouchers">
-
-  <p>Nenhum voucher carregado.</p>
-
-</div>
-  
-<link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css">
 
 </head>
-
 
 <body>
 
   <div class="card" id="areaLogin">
-<h2>Login do Lojista</h2>
 
-<input
-  type="email"
-  id="emailLojista"
-  placeholder="E-mail"
->
+    <h2>Login do Lojista</h2>
 
+    <input
+      type="email"
+      id="emailLojista"
+      placeholder="E-mail"
+    >
 
-<input
-  type="password"
-  id="senhaLojista"
-  placeholder="Senha"
->
+    <input
+      type="password"
+      id="senhaLojista"
+      placeholder="Senha"
+    >
 
+    <button id="btnLogin">
+      Entrar
+    </button>
 
-<button id="btnLogin">
-Entrar
-</button>
+    <div id="mensagemLogin"></div>
 
+  </div>
 
-<div id="mensagemLogin">
-</div>
+  <div class="card" id="painelLojista">
 
-</div>
-  
-<div class="card" id="painelLojista">
+    <h1>Área do Lojista</h1>
 
-<h1>Área do Lojista</h1>
+    <h2 id="nomeLojaPainel">
+      🏪 Carregando loja...
+    </h2>
 
-  <h2 id="nomeLojaPainel">
-  🏪 Carregando loja...
-  </h2>
+    <p>
+      Bem-vindo ao painel do lojista.
+    </p>
 
-  <p>
-  Bem-vindo ao painel do lojista.
-  </p>
+    <p id="identificacaoLojista">
+      Loja: carregando...
+    </p>
 
-  <p id="identificacaoLojista">
-  Loja: carregando...
-  </p>
-  
-  <button id="btnLogout">
-  Sair
-</button>
-  
-<p>
-Validação de Voucher
-</p>
+    <button id="btnLogout">
+      Sair
+    </button>
 
-<input
-  type="text"
-  id="codigoVoucher"
-  placeholder="Digite o código do voucher"
->
+    <hr>
 
-<button id="btnConsultar">
-Consultar Voucher
-</button>
+    <h2>Resumo da Loja</h2>
 
-<div id="resultado">
-</div>
+    <p>
+      Loja:
+      <strong id="resumoLoja">---</strong>
+    </p>
 
-</div>
+    <p>
+      ID do lojista:
+      <strong id="resumoLojistaId">---</strong>
+    </p>
 
+    <p>
+      Último acesso:
+      <strong id="resumoUltimoAcesso">---</strong>
+    </p>
 
-<script type="module" src="js/lojista.js"></script>
+    <p>
+      Status:
+      <strong id="resumoStatusLoja">---</strong>
+    </p>
+
+    <hr>
+
+    <p>
+      Vouchers ativos:
+      <strong id="vouchersAtivos">0</strong>
+    </p>
+
+    <p>
+      Vouchers utilizados:
+      <strong id="vouchersUtilizados">0</strong>
+    </p>
+
+    <p>
+      Vouchers vencidos:
+      <strong id="vouchersVencidos">0</strong>
+    </p>
+
+    <hr>
+
+    <h2>Vouchers da Loja</h2>
+
+    <label for="filtroStatus">
+      Filtrar por status:
+    </label>
+
+    <select id="filtroStatus">
+
+      <option value="todos">Todos</option>
+      <option value="ativo">Ativos</option>
+      <option value="utilizado">Utilizados</option>
+      <option value="vencido">Vencidos</option>
+
+    </select>
+
+    <div id="listaVouchers">
+      <p>Nenhum voucher carregado.</p>
+    </div>
+
+    <hr>
+
+    <p>
+      Validação de Voucher
+    </p>
+
+    <input
+      type="text"
+      id="codigoVoucher"
+      placeholder="Digite o código do voucher"
+    >
+
+    <button id="btnConsultar">
+      Consultar Voucher
+    </button>
+
+    <div id="resultado"></div>
+
+  </div>
+
+  <script type="module" src="js/lojista.js"></script>
 
 </body>
 
