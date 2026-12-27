@@ -372,25 +372,61 @@ function obterStatusVoucher(dadosVoucher) {
     dadosVoucher.usado === true ||
     dadosVoucher.status === "utilizado"
   ) {
-
     return "utilizado";
-
   }
 
-  const partes =
-    dadosVoucher.dataValidade.split("/");
+  const dataValidade = dadosVoucher.dataValidade;
 
-  const validade =
-    new Date(
-      partes[2],
-      partes[1] - 1,
-      partes[0]
-    );
+  if (typeof dataValidade !== "string") {
+    return "vencido";
+  }
 
-  if (new Date() > validade) {
+  let ano;
+  let mes;
+  let dia;
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(dataValidade)) {
+
+    const partes = dataValidade.split("/");
+
+    dia = Number(partes[0]);
+    mes = Number(partes[1]);
+    ano = Number(partes[2]);
+
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(dataValidade)) {
+
+    const partes = dataValidade.split("-");
+
+    ano = Number(partes[0]);
+    mes = Number(partes[1]);
+    dia = Number(partes[2]);
+
+  } else {
 
     return "vencido";
 
+  }
+
+  const validade = new Date(
+    ano,
+    mes - 1,
+    dia,
+    23,
+    59,
+    59,
+    999
+  );
+
+  if (
+    validade.getFullYear() !== ano ||
+    validade.getMonth() !== mes - 1 ||
+    validade.getDate() !== dia
+  ) {
+    return "vencido";
+  }
+
+  if (new Date() > validade) {
+    return "vencido";
   }
 
   return "ativo";
