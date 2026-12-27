@@ -937,18 +937,8 @@ resumoStatusLoja.textContent =
 
       }
 
-const hoje = new Date();
-
-const partes =
-  dados.dataValidade.split("/");
-
-const validade = new Date(
-  partes[2],
-  partes[1] - 1,
-  partes[0]
-);
-
-const vencido = hoje > validade;
+const vencido =
+  obterStatusVoucher(dados) === "vencido";
 
       if (vencido) {
 
