@@ -650,14 +650,15 @@ const codigo =
         usado: false
       });
 
-      transacao.set(consultaRef, {
-        codigo: codigo,
-        loja: nomeLoja,
-        beneficio: beneficio,
-        dataValidade: dataValidade,
-        status: "ativo",
-        usado: false
-      });
+     transacao.set(consultaRef, {
+  codigo: codigo,
+  loja: nomeLoja,
+  lojistaUid: lojistaUid,
+  beneficio: beneficio,
+  dataValidade: dataValidade,
+  status: "ativo",
+  usado: false
+});
 
     });
 
