@@ -819,34 +819,19 @@ ${
   dadosLoja.codigo
 );
   
-  if (
-    dadosLoja.usado === true ||
-    dadosLoja.status === "utilizado"
-  ) {
+   const statusLoja = obterStatusVoucher(dadosLoja);
+
+  if (statusLoja === "utilizado") {
 
     utilizadosLoja++;
 
+  } else if (statusLoja === "vencido") {
+
+    vencidosLoja++;
+
   } else {
 
-    const partesLoja =
-      dadosLoja.dataValidade.split("/");
-
-    const validadeLoja =
-      new Date(
-        partesLoja[2],
-        partesLoja[1] - 1,
-        partesLoja[0]
-      );
-
-    if (new Date() > validadeLoja) {
-
-      vencidosLoja++;
-
-    } else {
-
-      ativosLoja++;
-
-    }
+    ativosLoja++;
 
   }
 
