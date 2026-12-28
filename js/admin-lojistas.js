@@ -6,7 +6,8 @@ import {
 import {
   getFirestore,
   collection,
-  getDocs,
+    getDocs,
+  getDoc,
   addDoc,
   updateDoc,
   doc,
