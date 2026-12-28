@@ -459,9 +459,13 @@ async function verificarVouchersAntigos() {
   );
 
   let corrigidos = 0;
-let jaCorretos = 0;
-let semLojista = 0;
-let vouchersSemLojista = [];
+  let jaCorretos = 0;
+  let publicosCorrigidos = 0;
+  let publicosJaCorretos = 0;
+  let publicosInexistentes = 0;
+  let semLojista = 0;
+
+  let vouchersSemLojista = [];
 
   for (
     const documento of consultaVouchers.docs
@@ -487,23 +491,21 @@ let vouchersSemLojista = [];
       uidCorreto || "LOJISTA NÃO ENCONTRADO"
     );
 
-   if (!uidCorreto) {
+    if (!uidCorreto) {
 
-  semLojista++;
+      semLojista++;
 
-  vouchersSemLojista.push(
-    dadosVoucher.codigo
-  );
+      vouchersSemLojista.push(
+        dadosVoucher.codigo
+      );
 
-  console.warn(
-    "Voucher não alterado: lojista não encontrado.",
-    dadosVoucher.codigo,
-    "| lojistaId:",
-    lojistaId || "NÃO POSSUI"
-  );
+      console.warn(
+        "Voucher não alterado: lojista não encontrado.",
+        dadosVoucher.codigo
+      );
 
-  continue;
-}
+      continue;
+    }
 
     if (
       dadosVoucher.lojistaUid ===
@@ -512,32 +514,85 @@ let vouchersSemLojista = [];
 
       jaCorretos++;
 
+    } else {
+
+      await updateDoc(
+        doc(
+          db,
+          "vouchers",
+          documento.id
+        ),
+        {
+          lojistaUid: uidCorreto
+        }
+      );
+
+      corrigidos++;
+
+      console.log(
+        "UID corrigido no voucher:",
+        dadosVoucher.codigo
+      );
+
+    }
+
+    const consultaPublica =
+      await getDoc(
+        doc(
+          db,
+          "consultas_publicas",
+          dadosVoucher.codigo
+        )
+      );
+
+    if (!consultaPublica.exists()) {
+
+      publicosInexistentes++;
+
+      console.warn(
+        "Documento público não encontrado:",
+        dadosVoucher.codigo
+      );
+
       continue;
     }
 
-    await updateDoc(
-      doc(
-        db,
-        "vouchers",
-        documento.id
-      ),
-      {
-        lojistaUid:
-          uidCorreto
-      }
-    );
+    const dadosPublicos =
+      consultaPublica.data();
 
-    corrigidos++;
+    if (
+      dadosPublicos.lojistaUid ===
+      uidCorreto
+    ) {
 
-    console.log(
-      "UID corrigido no voucher:",
-      dadosVoucher.codigo
-    );
+      publicosJaCorretos++;
+
+    } else {
+
+      await updateDoc(
+        doc(
+          db,
+          "consultas_publicas",
+          dadosVoucher.codigo
+        ),
+        {
+          lojistaUid: uidCorreto
+        }
+      );
+
+      publicosCorrigidos++;
+
+      console.log(
+        "UID corrigido no documento público:",
+        dadosVoucher.codigo
+      );
+
+    }
 
   }
 
   console.log(
-    "Resumo da verificação:"
+    "RESUMO DA VERIFICAÇÃO"
   );
 
   console.log(
@@ -551,15 +606,30 @@ let vouchersSemLojista = [];
   );
 
   console.log(
+    "Documentos públicos corrigidos:",
+    publicosCorrigidos
+  );
+
+  console.log(
+    "Documentos públicos já corretos:",
+    publicosJaCorretos
+  );
+
+  console.log(
+    "Documentos públicos inexistentes:",
+    publicosInexistentes
+  );
+
+  console.log(
     "Vouchers sem lojista identificável:",
     semLojista
   );
 
   console.log(
-  "Códigos sem lojista identificável:",
-  vouchersSemLojista
-);
-  
+    "Códigos sem lojista identificável:",
+    vouchersSemLojista
+  );
+
 }
 
 btnCriarVoucher.addEventListener("click", async () => {
