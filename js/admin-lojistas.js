@@ -425,6 +425,7 @@ function gerarCodigoVoucher() {
   return codigo;
 }
 
+
 async function verificarVouchersAntigos() {
 
   console.log(
@@ -463,7 +464,7 @@ async function verificarVouchersAntigos() {
   let jaCorretos = 0;
   let publicosCorrigidos = 0;
   let publicosJaCorretos = 0;
-  let publicosInexistentes = 0;
+  let publicosCriados = 0;
   let semLojista = 0;
 
   let vouchersSemLojista = [];
@@ -548,10 +549,27 @@ async function verificarVouchersAntigos() {
 
     if (!consultaPublica.exists()) {
 
-      publicosInexistentes++;
+      await setDoc(
+        doc(
+          db,
+          "consultas_publicas",
+          dadosVoucher.codigo
+        ),
+        {
+          codigo: dadosVoucher.codigo,
+          loja: dadosVoucher.loja || "",
+          beneficio: dadosVoucher.beneficio || "",
+          dataValidade: dadosVoucher.dataValidade || "",
+          status: dadosVoucher.status || "ativo",
+          usado: dadosVoucher.usado === true,
+          lojistaUid: uidCorreto
+        }
+      );
 
-      console.warn(
-        "Documento público não encontrado:",
+      publicosCriados++;
+
+      console.log(
+        "Documento público criado:",
         dadosVoucher.codigo
       );
 
@@ -607,6 +625,11 @@ async function verificarVouchersAntigos() {
   );
 
   console.log(
+    "Documentos públicos criados:",
+    publicosCriados
+  );
+
+  console.log(
     "Documentos públicos corrigidos:",
     publicosCorrigidos
   );
@@ -614,11 +637,6 @@ async function verificarVouchersAntigos() {
   console.log(
     "Documentos públicos já corretos:",
     publicosJaCorretos
-  );
-
-  console.log(
-    "Documentos públicos inexistentes:",
-    publicosInexistentes
   );
 
   console.log(
