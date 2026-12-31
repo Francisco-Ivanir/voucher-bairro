@@ -10,6 +10,7 @@ import {
   getDoc,
   addDoc,
   updateDoc,
+  setDoc,
   doc,
    query,
   where,
