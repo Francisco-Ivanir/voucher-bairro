@@ -1092,7 +1092,20 @@ Status: ativo
   }
 
 
-  await updateDoc(documento.ref, {
+   await updateDoc(documento.ref, {
+
+    usado: true,
+    status: "utilizado"
+
+  });
+
+  const referenciaConsultaPublica = doc(
+    db,
+    "consultas_publicas",
+    dados.codigo
+  );
+
+  await updateDoc(referenciaConsultaPublica, {
 
     usado: true,
     status: "utilizado"
